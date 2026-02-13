@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=ASCOMO
+Comment=AMD-Optimized System Monitoring Tool
+Exec=ascomo
+Icon=com.asfandyar.ascomo
+Type=Application
+Terminal=false
+Categories=Utility;
+MimeType=application/Utility;
+StartupWMClass=com.asfandyar.ascomo
+Keywords=Utility;Monitor;System;AMD;
