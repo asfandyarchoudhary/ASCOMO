@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>com.asfandyar.ascomo</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-only</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>ASCOMO</name>
   <summary>Real-time System Monitoring Tool</summary>
 
@@ -11,9 +11,23 @@
       ASCOMO is a lightweight, real-time system monitoring tool featuring a terminal-inspired dashboard.
     </p>
     <p>
-      Hardware Support: This application is designed specifically for systems with AMD Graphics hardware. GPU temperature monitoring is built for the amdgpu driver (supporting both dedicated and integrated AMD Radeon graphics) and is not compatible with NVIDIA or Intel graphics hardware.
+      Hardware Support: This application is designed specifically for systems with AMD Graphics hardware. 
+      GPU temperature monitoring is built for the amdgpu driver (supporting both dedicated and integrated 
+      AMD Radeon graphics) and is not compatible with NVIDIA or Intel graphics hardware.
     </p>
   </description>
+
+  <launchable type="desktop-id">com.asfandyar.ascomo.desktop</launchable>
+  
+  <provides>
+    <binary>ascomo</binary>
+  </provides>
+
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+    <category>Utility</category>
+  </categories>
 
   <url type="homepage">https://github.com/asfandyarchoudhary/ascomo</url>
   <url type="bugtracker">https://github.com/asfandyarchoudhary/ascomo/issues</url>
@@ -26,18 +40,30 @@
   <screenshots>
     <screenshot type="default">
       <caption>Real-time dashboard showing CPU and AMD GPU metrics.</caption>
-      <image>https://github.com/asfandyarchoudhary/ascomo/blob/main/Screenshots/screenshot.png?raw=true</image>
+      <image>https://github.com/asfandyarchoudhary/ascomo/blob/main/screenshots/screenshot.png?raw=true</image>
     </screenshot>
   </screenshots>
 
   <releases>
-    <release version="1.0.0" date="2026-02-13">
+    <release version="1.1.0" date="2026-02-26">
+      <description>
+        <p>This update focuses on granularity, giving you more data about how your hardware is performing in real-time.</p>
+        <ul>
+          <li>Clock Speed Monitoring: Real-time tracking of both CPU and GPU clock speeds.</li>
+          <li>Power Insights: Added GPU wattage tracking.</li>
+          <li>Enhanced Memory Data: Now displays RAM speed (MHz) and the Top Memory-consuming process.</li>
+          <li>Process Tracking: Instant view of the Top CPU process to catch runaway tasks.</li>
+          <li>Expanded Storage Info: Added detailed Disk Usage metrics.</li>
+          <li>System Timing: Now displays CPU Uptime and current system time.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-02-14">
       <description>
         <p>Official launch version of ASCOMO. Featuring CPU, RAM, and Disk monitoring with dedicated support for AMD hardware.</p>
       </description>
     </release>
   </releases>
 
-  <launchable type="desktop-id">com.asfandyar.ascomo.desktop</launchable>
   <content_rating type="oars-1.1"/>
 </component>
