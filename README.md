@@ -16,4 +16,4 @@ This update focuses on granularity, giving you more data about how your hardware
 
 **🛠 Hardware Compatibility**
 - Supported: AMD GPUs using the amdgpu driver (includes Ryzen integrated graphics).
-- Not Supported: NVIDIA and Intel Graphics (Temperature will display as 0.0°C by design).
+- Not Supported: NVIDIA and Intel Graphics.
