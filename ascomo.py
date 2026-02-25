@@ -268,24 +268,79 @@ class ASCOMO(QMainWindow):
         
         return f"<span style='color: #39FF14;'>{filled_bar}</span>{empty_bar}"
     
+    def _is_flatpak(self):
+        """Check if running inside a Flatpak sandbox."""
+        return os.path.exists('/.flatpak-info') or 'FLATPAK_ID' in os.environ
+
     def get_top_processes(self, by='cpu', count=5):
-        """Get top processes by CPU or memory usage"""
+        """Get top processes by CPU or memory usage.
+
+        When running inside a Flatpak sandbox, psutil can only see sandboxed
+        processes (python3, bwrap). We escape via flatpak-spawn --host instead.
+        """
+        if self._is_flatpak():
+            return self._get_top_processes_host(by=by, count=count)
+        return self._get_top_processes_psutil(by=by, count=count)
+
+    def _get_top_processes_psutil(self, by='cpu', count=5):
+        """Standard psutil-based process listing (non-Flatpak)."""
         processes = []
         for proc in psutil.process_iter(['pid', 'name', 'cpu_percent', 'memory_percent']):
             try:
                 processes.append(proc.info)
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 pass
-        
+
         if by == 'cpu':
-            processes.sort(key=lambda x: x['cpu_percent'] if x['cpu_percent'] else 0, reverse=True)
+            processes.sort(key=lambda x: x['cpu_percent'] or 0, reverse=True)
+            for proc in processes:
+                if proc['cpu_percent'] is not None:
+                    proc['cpu_percent'] = proc['cpu_percent'] / self.core_count
         else:
-            processes.sort(key=lambda x: x['memory_percent'] if x['memory_percent'] else 0, reverse=True)
-        
-        for proc in processes:
-            if proc['cpu_percent'] is not None:
-                proc['cpu_percent'] = proc['cpu_percent'] / self.core_count
-        
+            processes.sort(key=lambda x: x['memory_percent'] or 0, reverse=True)
+
+        return processes[:count]
+
+    def _get_top_processes_host(self, by='cpu', count=5):
+        """Escape Flatpak sandbox with flatpak-spawn --host to read host processes."""
+        processes = []
+        try:
+            # ps output: %cpu %mem comm  (comm keeps only the executable name, no path)
+            result = subprocess.run(
+                ['flatpak-spawn', '--host', 'ps', 'ax',
+                 '-o', '%p,%C,%mem,%c', '--no-headers'],
+                capture_output=True, text=True, timeout=3
+            )
+            if result.returncode != 0:
+                return processes
+
+            for line in result.stdout.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split(',', 3)
+                if len(parts) < 4:
+                    continue
+                try:
+                    cpu_pct = float(parts[1]) / self.core_count
+                    mem_pct = float(parts[2])
+                    name    = parts[3].strip()
+                    processes.append({
+                        'name': name,
+                        'cpu_percent': cpu_pct,
+                        'memory_percent': mem_pct,
+                    })
+                except ValueError:
+                    continue
+
+            if by == 'cpu':
+                processes.sort(key=lambda x: x['cpu_percent'] or 0, reverse=True)
+            else:
+                processes.sort(key=lambda x: x['memory_percent'] or 0, reverse=True)
+
+        except Exception:
+            pass
+
         return processes[:count]
     
     def get_uptime(self):
